@@ -25,91 +25,6 @@ def spaced(d, xy, text, fnt, fill, spacing=0.0, anchor_right=False):
     return x
 
 
-def background(w, h):
-    img = Image.new("RGB", (w, h), (6, 11, 20))
-    d = ImageDraw.Draw(img)
-    for y in range(h):  # subtle vertical gradient
-        t = y / h
-        d.line([(0, y), (w, y)], fill=(int(7 + 6 * t), int(13 + 8 * t), int(24 + 12 * t)))
-    return img, d
-
-
-CYAN = (120, 235, 255)
-CYAN_D = (40, 120, 150)
-WHITE = (232, 240, 248)
-GREY = (110, 122, 138)
-GREY_D = (48, 58, 72)
-AMBER = (255, 176, 60)
-RED = (255, 84, 84)
-
-
-def topbar(d, w, left, right):
-    d.rectangle([0, 0, w, 78], fill=(10, 20, 34))
-    d.ellipse([40, 26, 66, 52], outline=CYAN, width=4)
-    d.ellipse([49, 35, 57, 43], fill=CYAN)
-    spaced(d, (88, 22), left, font("semi", 30), WHITE, 3)
-    spaced(d, (w - 40, 22), right, font("reg", 30), GREY, 2, anchor_right=True)
-    d.line([(0, 78), (w, 78)], fill=(30, 60, 80), width=2)
-
-
-def left_screen():
-    w, h = 1600, 960
-    img, d = background(w, h)
-    topbar(d, w, "OPTIMA  ·  MENSCHLICHE AUFSICHT", "STATION 001")
-    # warning chip
-    d.rounded_rectangle([80, 140, 590, 196], radius=28, fill=(60, 38, 8), outline=AMBER, width=3)
-    spaced(d, (112, 150), "AKTION ERFORDERLICH", font("semi", 30), AMBER, 3)
-    spaced(d, (78, 230), "FREIGABE", font("bold", 150), WHITE, 4)
-    spaced(d, (78, 395), "ERFORDERLICH", font("bold", 150), WHITE, 4)
-    d.line([(80, 590), (1520, 590)], fill=GREY_D, width=3)
-    rows = [("Vorgang", "#48.211"),
-            ("Maßnahme", "Automatisierung Logistik Süd"),
-            ("Betroffene Stellen", "312"),
-            ("Empfehlung der KI", "Zustimmen  ·  99,7 %")]
-    y = 620
-    for k, v in rows:
-        spaced(d, (80, y), k.upper(), font("med", 34), GREY, 3)
-        col = CYAN if "KI" in k else WHITE
-        spaced(d, (1520, y - 6), v, font("semi", 46), col, 1, anchor_right=True)
-        y += 78
-    return img
-
-
-def right_screen():
-    w, h = 1600, 960
-    img, d = background(w, h)
-    topbar(d, w, "IHRE ENTSCHEIDUNG", "30.11.2040  ·  14:07")
-    # big glowing confirm button
-    glow = Image.new("RGB", (w, h), (0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.rounded_rectangle([90, 150, 1510, 420], radius=40, fill=(40, 150, 190))
-    glow = glow.filter(ImageFilter.GaussianBlur(40))
-    img = Image.fromarray(__import__("numpy").clip(
-        __import__("numpy").asarray(img, dtype="int32") + __import__("numpy").asarray(glow, dtype="int32"), 0, 255).astype("uint8"))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([110, 170, 1490, 400], radius=34, fill=(110, 228, 252))
-    tw = d.textlength("ZUSTIMMEN", font=font("bold", 120)) + 8 * 8
-    spaced(d, ((w - tw) / 2, 210), "ZUSTIMMEN", font("bold", 120), (4, 24, 36), 8)
-    # disabled reject button
-    d.rounded_rectangle([110, 450, 1490, 600], radius=30, outline=GREY_D, width=5)
-    tw = d.textlength("ABLEHNEN", font=font("semi", 80)) + 6 * 7
-    spaced(d, ((w - tw) / 2, 470), "ABLEHNEN", font("semi", 80), GREY_D, 6)
-    # lock icon
-    lx, ly = 1390, 492
-    d.rounded_rectangle([lx, ly + 28, lx + 52, ly + 72], radius=6, fill=GREY_D)
-    d.arc([lx + 8, ly, lx + 44, ly + 50], 180, 360, fill=GREY_D, width=7)
-    spaced(d, (112, 618), "OPTION FÜR MENSCHLICHE MITARBEITER NICHT VERFÜGBAR", font("med", 30), GREY, 2)
-    # stats
-    d.line([(110, 690), (1490, 690)], fill=GREY_D, width=3)
-    spaced(d, (110, 720), "REAKTIONSZEIT", font("med", 32), GREY, 3)
-    spaced(d, (1490, 712), "4,2 s   /   Soll 0,8 s", font("semi", 44), AMBER, 1, anchor_right=True)
-    spaced(d, (110, 800), "IHRE EFFIZIENZ", font("med", 32), GREY, 3)
-    spaced(d, (1490, 792), "61 %   ▼", font("semi", 44), RED, 1, anchor_right=True)
-    d.rounded_rectangle([110, 880, 1490, 900], radius=10, fill=GREY_D)
-    d.rounded_rectangle([110, 880, 110 + int(1380 * 0.61), 900], radius=10, fill=RED)
-    return img
-
-
 def wall_sign(text_top, text_big, w=2400, h=600):
     img = Image.new("RGB", (w, h), (2, 4, 7))
     d = ImageDraw.Draw(img)
@@ -127,13 +42,252 @@ def exit_sign():
     return img
 
 
-if __name__ == "__main__":
-    left_screen().save(os.path.join(OUT, "screen_left.png"))
-    right_screen().save(os.path.join(OUT, "screen_right.png"))
-    wall_sign("MENSCHLICHE MITARBEITER", "1").save(os.path.join(OUT, "sign_humans.png"))
-    wall_sign("AUTOMATISIERUNGSGRAD", "99,98 %").save(os.path.join(OUT, "sign_auto.png"))
-    exit_sign().save(os.path.join(OUT, "exit.png"))
-    print("textures ok")
+
+# ---------------------------------------------------------------------------
+# Realistische Bildschirminhalte: Tabellenkalkulation + E-Mail-Postfach (hell)
+# ---------------------------------------------------------------------------
+LIB = "/usr/share/fonts/truetype/liberation/"
+CAR = "/usr/share/fonts/truetype/crosextra/"
+
+
+def ui(size, bold=False):
+    return ImageFont.truetype(LIB + ("LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf"), size)
+
+
+def cell(size, bold=False):
+    return ImageFont.truetype(CAR + ("Carlito-Bold.ttf" if bold else "Carlito-Regular.ttf"), size)
+
+
+def window_chrome(d, w, title):
+    d.rectangle([0, 0, w, 34], fill=(238, 238, 238))
+    tw = d.textlength(title, font=ui(16))
+    d.text(((w - tw) / 2, 8), title, font=ui(16), fill=(70, 70, 70))
+    for i, g in enumerate(("–", "□", "×")):
+        d.text((w - 130 + i * 44, 6), g, font=ui(18), fill=(80, 80, 80))
+
+
+def spreadsheet():
+    import random as _r
+    rnd = _r.Random(40)
+    w, h = 1600, 960
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    window_chrome(d, w, "Personalplanung_2040.xlsx")
+    accent = (44, 104, 168)
+    # Menue-Reiter
+    d.rectangle([0, 34, w, 64], fill=(246, 246, 246))
+    x = 18
+    for i, t in enumerate(("Datei", "Start", "Einfügen", "Seitenlayout", "Formeln", "Daten", "Überprüfen", "Ansicht")):
+        d.text((x, 40), t, font=ui(16), fill=(50, 50, 50))
+        tw = d.textlength(t, font=ui(16))
+        if i == 1:
+            d.rectangle([x, 60, x + tw, 63], fill=accent)
+        x += tw + 30
+    # Symbolleiste
+    d.rectangle([0, 64, w, 134], fill=(250, 250, 250))
+    d.line([(0, 134), (w, 134)], fill=(220, 220, 220))
+    d.rectangle([20, 76, 190, 100], outline=(190, 190, 190), fill=(255, 255, 255))
+    d.text((28, 79), "Carlito", font=ui(15), fill=(40, 40, 40))
+    d.rectangle([198, 76, 244, 100], outline=(190, 190, 190), fill=(255, 255, 255))
+    d.text((208, 79), "11", font=ui(15), fill=(40, 40, 40))
+    for i, (t, f) in enumerate((("F", ui(17, True)), ("K", ui(17)), ("U", ui(17)))):
+        d.text((26 + i * 34, 106), t, font=f, fill=(40, 40, 40))
+    gx = 280
+    for grp in (4, 3, 5, 3, 4):
+        for k in range(grp):
+            shade = rnd.choice(((120, 120, 120), (150, 150, 150), (90, 120, 160)))
+            d.rounded_rectangle([gx, 82, gx + 26, 108], radius=3, outline=shade, width=2)
+            d.line([(gx + 6, 95), (gx + 20, 95)], fill=shade, width=2)
+            gx += 36
+        d.line([(gx + 4, 74), (gx + 4, 124)], fill=(215, 215, 215))
+        gx += 22
+    # Bearbeitungsleiste
+    d.rectangle([0, 138, w, 168], fill=(255, 255, 255))
+    d.rectangle([8, 141, 98, 165], outline=(200, 200, 200))
+    d.text((18, 144), "E14", font=ui(15), fill=(40, 40, 40))
+    d.text((116, 143), "fx", font=ui(16, True), fill=(110, 110, 110))
+    d.line([(108, 141), (108, 165)], fill=(210, 210, 210))
+    d.text((150, 144), "=D14/C14-1", font=ui(15), fill=(40, 40, 40))
+    d.line([(0, 170), (w, 170)], fill=(210, 210, 210))
+    # Raster
+    top, rh, rhw = 172, 25, 48
+    cols = [("Standort", 150), ("Abteilung", 175), ("Stellen 2030", 120), ("Stellen 2040", 120),
+            ("Veränderung", 120), ("Status", 150)] + [("", 112)] * 8
+    letters = "ABCDEFGHIJKLMNOP"
+    d.rectangle([0, top, w, top + rh], fill=(242, 242, 242))
+    x = rhw
+    colx = []
+    for i, (_, cw) in enumerate(cols):
+        colx.append(x)
+        if x > w:
+            break
+        lw = d.textlength(letters[i], font=ui(14))
+        hl = i == 4
+        if hl:
+            d.rectangle([x, top, x + cw, top + rh], fill=(214, 226, 240))
+        d.text((x + (cw - lw) / 2, top + 5), letters[i], font=ui(14), fill=(80, 80, 80))
+        d.line([(x, top), (x, 908)], fill=(222, 222, 222))
+        x += cw
+    staedte = ["Hamburg", "Köln", "Leipzig", "München", "Dortmund", "Bremen", "Stuttgart", "Nürnberg",
+               "Hannover", "Dresden", "Duisburg", "Mannheim", "Kassel", "Erfurt", "Kiel", "Augsburg",
+               "Rostock", "Münster", "Bonn", "Freiburg", "Ulm", "Mainz", "Regensburg", "Wolfsburg", "Jena", "Halle", "Trier"]
+    abt = ["Logistik", "Buchhaltung", "Kundenservice", "Personal", "Einkauf", "Vertrieb", "IT-Support", "Disposition",
+           "Lager", "Controlling"]
+    rows = []
+    for i in range(29):
+        c = rnd.randint(24, 380)
+        dd = 0 if rnd.random() < 0.7 else rnd.randint(1, 6)
+        st = "automatisiert" if dd == 0 else ("in Prüfung" if rnd.random() < 0.5 else "Restbetrieb")
+        rows.append((staedte[i % len(staedte)], rnd.choice(abt), c, dd, round((dd / c - 1) * 100), st))
+    y = top + rh
+    for r in range(30):
+        if y + rh > 908:
+            break
+        hl = r == 13
+        d.rectangle([0, y, rhw, y + rh], fill=(214, 226, 240) if hl else (242, 242, 242))
+        num = str(r + 1)
+        nw = d.textlength(num, font=ui(14))
+        d.text((rhw - nw - 8, y + 5), num, font=ui(14), fill=(80, 80, 80))
+        d.line([(0, y + rh), (w, y + rh)], fill=(222, 222, 222))
+        if r == 0:
+            d.rectangle([rhw + 1, y + 1, colx[6] - 1, y + rh - 1], fill=(222, 232, 243))
+            for i in range(6):
+                d.text((colx[i] + 6, y + 3), cols[i][0], font=cell(17, True), fill=(30, 30, 30))
+        else:
+            vals = rows[r - 1]
+            texts = [vals[0], vals[1], str(vals[2]), str(vals[3]), f"{vals[4]} %".replace("-", "−"), vals[5]]
+            for i, t in enumerate(texts):
+                f = cell(17)
+                col = (30, 30, 30) if i != 5 else (110, 110, 110)
+                if i == 4:
+                    col = (192, 40, 40)
+                if i in (2, 3, 4):
+                    tw = d.textlength(t, font=f)
+                    d.text((colx[i] + cols[i][1] - tw - 8, y + 3), t, font=f, fill=col)
+                else:
+                    d.text((colx[i] + 6, y + 3), t, font=f, fill=col)
+        y += rh
+    # markierte Zelle E14
+    sy = top + rh * 14
+    d.rectangle([colx[4] - 1, sy - 1, colx[4] + cols[4][1] + 1, sy + rh + 1], outline=accent, width=3)
+    d.rectangle([colx[4] + cols[4][1] - 3, sy + rh - 3, colx[4] + cols[4][1] + 3, sy + rh + 3], fill=accent)
+    # Tabellenreiter + Statusleiste
+    d.rectangle([0, 908, w, 934], fill=(240, 240, 240))
+    x = 60
+    for i, t in enumerate(("Übersicht", "Standorte", "Planung 2040")):
+        tw = d.textlength(t, font=ui(15))
+        if i == 1:
+            d.rectangle([x - 10, 908, x + tw + 10, 934], fill=(255, 255, 255))
+            d.rectangle([x - 10, 931, x + tw + 10, 934], fill=accent)
+        d.text((x, 913), t, font=ui(15), fill=(50, 50, 50))
+        x += tw + 34
+    d.text((x, 911), "+", font=ui(18), fill=(90, 90, 90))
+    d.rectangle([0, 934, w, h], fill=(246, 246, 246))
+    d.text((16, 940), "Bereit", font=ui(14), fill=(80, 80, 80))
+    d.text((1120, 940), "Mittelwert: −97 %     Anzahl: 28", font=ui(14), fill=(80, 80, 80))
+    d.text((1480, 940), "100 %", font=ui(14), fill=(80, 80, 80))
+    return img
+
+
+def wrap(d, text, font, width):
+    lines, cur = [], ""
+    for word in text.split(" "):
+        test = (cur + " " + word).strip()
+        if d.textlength(test, font=font) <= width:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = word
+    lines.append(cur)
+    return lines
+
+
+def mail():
+    w, h = 1600, 960
+    img = Image.new("RGB", (w, h), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    window_chrome(d, w, "Posteingang – Mail")
+    accent = (44, 104, 168)
+    d.rectangle([0, 34, w, 84], fill=(246, 246, 246))
+    d.rounded_rectangle([14, 44, 160, 76], radius=4, fill=accent)
+    d.text((32, 51), "Neue E-Mail", font=ui(16, True), fill=(255, 255, 255))
+    x = 190
+    for t in ("Antworten", "Allen antworten", "Weiterleiten", "Löschen", "Archivieren"):
+        d.text((x, 51), t, font=ui(16), fill=(50, 50, 50))
+        x += d.textlength(t, font=ui(16)) + 36
+    d.line([(0, 84), (w, 84)], fill=(220, 220, 220))
+    # Ordnerleiste
+    d.rectangle([0, 85, 230, h], fill=(244, 245, 247))
+    y = 104
+    d.text((20, y), "Favoriten", font=ui(15, True), fill=(90, 90, 90))
+    y += 38
+    for i, (t, n) in enumerate((("Posteingang", "3"), ("Gesendete Elemente", ""), ("Entwürfe", ""), ("Archiv", ""),
+                                 ("Gelöschte Elemente", "412"), ("Junk-E-Mail", ""))):
+        if i == 0:
+            d.rectangle([0, y - 8, 230, y + 26], fill=(222, 232, 245))
+            d.rectangle([0, y - 8, 4, y + 26], fill=accent)
+        d.text((24, y), t, font=ui(16, i == 0), fill=(30, 30, 30))
+        if n:
+            d.text((200 - d.textlength(n, font=ui(15)), y + 1), n, font=ui(15, i == 0), fill=accent if i == 0 else (110, 110, 110))
+        y += 44
+    d.line([(230, 85), (230, h)], fill=(220, 220, 220))
+    # Nachrichtenliste
+    lx0, lx1 = 231, 780
+    d.rounded_rectangle([lx0 + 16, 98, lx1 - 16, 128], radius=4, outline=(200, 200, 200))
+    d.text((lx0 + 28, 104), "Suchen", font=ui(15), fill=(140, 140, 140))
+    d.text((lx0 + 18, 142), "Fokussiert", font=ui(16, True), fill=(30, 30, 30))
+    d.rectangle([lx0 + 18, 164, lx0 + 98, 166], fill=accent)
+    d.text((lx0 + 120, 142), "Sonstige", font=ui(16), fill=(110, 110, 110))
+    d.line([(lx0, 172), (lx1, 172)], fill=(225, 225, 225))
+    msgs = [
+        ("Facility Management", "Kantine bleibt ab 01.12. geschlossen", "Liebe Mitarbeitende, aufgrund der stark gesunkenen …", "14:02", True),
+        ("Personalabteilung", "Standort Süd: Umstellung abgeschlossen", "Die Umstellung auf den automatisierten Betrieb …", "13:41", True),
+        ("Systembenachrichtigung", "Ihre Schicht wurde verlängert", "Ihre Arbeitszeit wurde automatisch bis 22:00 …", "12:15", True),
+        ("IT-Service", "Zugänge deaktiviert (412 Konten)", "Folgende Benutzerkonten wurden heute deaktiviert …", "Gestern", False),
+        ("Teamkalender", "Abgesagt: Weihnachtsfeier 2040", "Diese Veranstaltung wurde vom Organisator abgesagt.", "Gestern", False),
+        ("Jana Weber", "Mein letzter Tag", "Hallo zusammen, heute ist mein letzter Tag hier …", "Do", False),
+        ("Personalabteilung", "Erinnerung: Leistungsbewertung", "Ihre Bewertung für November liegt jetzt vor …", "Mi", False),
+        ("Facility Management", "Abschaltung Etage 3 bis 7", "Ab Montag werden die Etagen 3 bis 7 …", "Di", False),
+        ("Thomas Krüger", "Abschied", "Liebe Kolleginnen und Kollegen, nach 23 Jahren …", "Mo", False),
+    ]
+    y = 173
+    for i, (frm, subj, prev, t, unread) in enumerate(msgs):
+        hgt = 84
+        if i == 0:
+            d.rectangle([lx0, y, lx1, y + hgt], fill=(222, 232, 245))
+        if unread:
+            d.rectangle([lx0, y, lx0 + 4, y + hgt], fill=accent)
+        d.text((lx0 + 22, y + 10), frm, font=ui(17, unread), fill=(30, 30, 30))
+        tw = d.textlength(t, font=ui(14))
+        d.text((lx1 - 18 - tw, y + 12), t, font=ui(14), fill=accent if unread else (110, 110, 110))
+        d.text((lx0 + 22, y + 34), subj, font=ui(16, unread), fill=accent if unread else (40, 40, 40))
+        d.text((lx0 + 22, y + 57), prev, font=ui(14), fill=(120, 120, 120))
+        d.line([(lx0 + 16, y + hgt), (lx1 - 16, y + hgt)], fill=(232, 232, 232))
+        y += hgt
+    d.line([(lx1, 85), (lx1, h)], fill=(220, 220, 220))
+    # Lesebereich
+    rx = lx1 + 40
+    d.text((rx, 108), "Kantine bleibt ab 01.12. geschlossen", font=ui(26, True), fill=(30, 30, 30))
+    d.ellipse([rx, 162, rx + 52, 214], fill=(96, 125, 139))
+    d.text((rx + 9, 175), "FM", font=ui(19, True), fill=(255, 255, 255))
+    d.text((rx + 68, 164), "Facility Management", font=ui(17, True), fill=(30, 30, 30))
+    d.text((rx + 68, 190), "An: Alle Mitarbeitenden", font=ui(15), fill=(110, 110, 110))
+    d.text((w - 210, 166), "Mo 30.11.2040 14:02", font=ui(14), fill=(110, 110, 110))
+    d.line([(rx, 236), (w - 40, 236)], fill=(225, 225, 225))
+    body = ["Liebe Mitarbeitende,", "",
+            "aufgrund der stark gesunkenen Auslastung bleibt die Kantine ab dem 01.12.2040 dauerhaft geschlossen. "
+            "Verpflegungsautomaten stehen Ihnen weiterhin im Erdgeschoss zur Verfügung.", "",
+            "Außerdem wird die Beleuchtung in den Etagen 2 bis 7 aus Effizienzgründen auf das Notlicht reduziert.", "",
+            "Vielen Dank für Ihr Verständnis.", "", "Mit freundlichen Grüßen", "Ihr Facility Management"]
+    y = 262
+    for para in body:
+        if not para:
+            y += 14
+            continue
+        for line in wrap(d, para, ui(18), w - 40 - rx):
+            d.text((rx, y), line, font=ui(18), fill=(40, 40, 40))
+            y += 30
+    return img
 
 
 def server_wall(w=3900, h=1350, seed=7):
@@ -157,7 +311,11 @@ def server_wall(w=3900, h=1350, seed=7):
     img = (np.clip(img, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
     return Image.fromarray(img)
 
-
 if __name__ == "__main__":
+    spreadsheet().save(os.path.join(OUT, "screen_left.png"))
+    mail().save(os.path.join(OUT, "screen_right.png"))
+    wall_sign("MENSCHLICHE MITARBEITER", "1").save(os.path.join(OUT, "sign_humans.png"))
+    wall_sign("AUTOMATISIERUNGSGRAD", "99,98 %").save(os.path.join(OUT, "sign_auto.png"))
+    exit_sign().save(os.path.join(OUT, "exit.png"))
     server_wall().save(os.path.join(OUT, "server_wall.png"))
-    print("server wall ok")
+    print("textures ok")
