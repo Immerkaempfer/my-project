@@ -928,10 +928,10 @@ for p in head.data.polygons:
 hair_surf = bpy.data.materials.new("Haar_Oberflaeche")
 hs_n, hs_l = hair_surf.node_tree.nodes, hair_surf.node_tree.links
 hsb = _bsdf(hair_surf)
-hsb.inputs["Base Color"].default_value = (0.016, 0.011, 0.008, 1)
-hsb.inputs["Roughness"].default_value = 0.42
-hsb.inputs["Sheen Weight"].default_value = 0.5
-hsb.inputs["Sheen Tint"].default_value = (0.55, 0.45, 0.4, 1)
+hsb.inputs["Base Color"].default_value = (0.012, 0.008, 0.006, 1)
+hsb.inputs["Roughness"].default_value = 0.38
+hsb.inputs["Sheen Weight"].default_value = 0.15
+hsb.inputs["Sheen Tint"].default_value = (0.4, 0.35, 0.32, 1)
 hs_tc = hs_n.new("ShaderNodeTexCoord")
 hs_map = hs_n.new("ShaderNodeMapping")
 hs_map.inputs["Scale"].default_value = (140, 140, 12)
@@ -972,7 +972,7 @@ if not A.nohair:
     st = ps.settings
     st.type = "HAIR"
     st.count = 6000
-    st.hair_length = 0.007
+    st.hair_length = 0.009
     st.emit_from = "FACE"
     st.material_slot = "Haar"
     st.child_type = "INTERPOLATED"
@@ -1035,7 +1035,7 @@ fo.visible_glossy = False
 # Monitorlicht auf das Gesicht/den Koerper verstaerken (unsichtbar fuer Kamera)
 ml = bpy.data.lights.new("Monitorlicht", "AREA")
 ml.size, ml.size_y, ml.shape = 1.2, 0.4, "RECTANGLE"
-ml.energy = 25
+ml.energy = 16
 ml.color = (0.55, 0.85, 1.0)
 mo = bpy.data.objects.new("Monitorlicht", ml)
 mo.location = W + Vector((0, 0.05, 1.08))
