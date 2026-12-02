@@ -57,6 +57,7 @@ Path-Tracing, volumetrischer Dunst, Tiefenschärfe) gerendert.
 | `Arbeit2040_HumanInTheLoop.blend` | Blender-Szene (Texturen eingebettet) – zum Ansehen/Ändern in Blender 5.x |
 | `build_scene.py` | baut die gesamte Szene auf und rendert sie |
 | `make_textures.py` | erzeugt die Bildschirminhalte (Tabelle, Postfach), Serverwand und Schilder |
+| `update_blend.py` | ergänzt eine bestehende .blend um Button, EU-Anzeige und Nahaufnahme-Kamera |
 | `post.py` | Farbkorrektur, Vignette, Filmkorn |
 
 Neu rendern:
@@ -69,3 +70,20 @@ python post.py render.png Arbeit2040_HumanInTheLoop.png --jpg Arbeit2040_HumanIn
 ```
 
 Weitere Kameras: `--cam wide` (Totale der Halle), `--cam person` (Nahaufnahme des Arbeitsplatzes).
+
+### Aktueller Stand der Szene
+
+`Arbeit2040_HumanInTheLoop.blend` ist die **selbst überarbeitete Fassung** (u. a. KI als leuchtende Kugel
+ohne Ring). Darauf wurde `update_blend.py` angewendet:
+
+- linker Monitor: Hinweisleiste „KI-Vorschläge: 28 Stellenänderungen warten auf Ihre Freigabe“ mit
+  Button **„Alle genehmigen“** und Mauszeiger
+- EU-Anzeige an der Serverwand: Europaflagge + „KI-Verordnung (EU) · Art. 14 – KONFORM“
+- neue Kamera `Kamera_Bildschirme`: Nahaufnahme über die linke Schulter, in der Tabelle und Postfach lesbar sind
+
+```bash
+python make_textures.py
+python update_blend.py alte_szene.blend neue_szene.blend
+```
+
+`build_scene.py` erzeugt weiterhin die ursprüngliche Fassung mit Ring.

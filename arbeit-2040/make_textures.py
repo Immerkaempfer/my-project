@@ -33,6 +33,35 @@ def wall_sign(text_top, text_big, w=2400, h=600):
     return img
 
 
+def eu_flag(w_px):
+    """Europaflagge nach offizieller Geometrie (Kreisradius = 1/3 Hoehe, Sternradius = 1/18 Hoehe)."""
+    import math as m
+    h_px = int(w_px * 2 / 3)
+    img = Image.new("RGB", (w_px, h_px), (0, 51, 153))
+    d = ImageDraw.Draw(img)
+    cx, cy, R, r = w_px / 2, h_px / 2, h_px / 3, h_px / 18
+    for k in range(12):
+        a = m.radians(90 - 30 * k)
+        sx, sy = cx + R * m.cos(a), cy - R * m.sin(a)
+        pts = []
+        for j in range(10):
+            rr = r if j % 2 == 0 else r * 0.382
+            b = m.radians(90 + 36 * j)
+            pts.append((sx + rr * m.cos(b), sy - rr * m.sin(b)))
+        d.polygon(pts, fill=(255, 204, 0))
+    return img
+
+
+def eu_sign(w=2400, h=600):
+    img = Image.new("RGB", (w, h), (2, 4, 7))
+    flag = eu_flag(630)
+    img.paste(flag, (80, (h - flag.size[1]) // 2))
+    d = ImageDraw.Draw(img)
+    spaced(d, (790, 92), "KI-VERORDNUNG (EU) · ART. 14", font("med", 78), (150, 175, 190), 10)
+    spaced(d, (780, 210), "KONFORM", font("bold", 270), (215, 245, 255), 10)
+    return img
+
+
 def exit_sign():
     img = Image.new("RGB", (512, 256), (10, 170, 80))
     d = ImageDraw.Draw(img)
@@ -66,7 +95,43 @@ def window_chrome(d, w, title):
         d.text((w - 130 + i * 44, 6), g, font=ui(18), fill=(80, 80, 80))
 
 
-def spreadsheet():
+def cursor(d, x, y, s=1.35):
+    """Standard-Mauszeiger (Pfeil), Spitze bei (x, y)."""
+    pts = [(0, 0), (0, 21), (5, 16), (9, 25), (12, 24), (8, 15), (15, 15)]
+    poly = [(x + px * s, y + py * s) for px, py in pts]
+    d.polygon(poly, fill=(255, 255, 255), outline=(0, 0, 0))
+    d.line(poly + [poly[0]], fill=(0, 0, 0), width=2)
+
+
+def approval_bar(d, w, y0, accent):
+    """Gelbe Hinweisleiste wie in Office-Programmen."""
+    h = 54
+    d.rectangle([0, y0, w, y0 + h], fill=(255, 243, 205))
+    d.line([(0, y0 + h), (w, y0 + h)], fill=(226, 200, 128), width=2)
+    d.ellipse([18, y0 + 14, 44, y0 + 40], outline=(150, 112, 20), width=3)
+    d.text((28, y0 + 15), "i", font=ui(18, True), fill=(150, 112, 20))
+    x = 60
+    d.text((x, y0 + 16), "KI-Vorschläge", font=ui(19, True), fill=(40, 40, 40))
+    x += d.textlength("KI-Vorschläge", font=ui(19, True)) + 10
+    msg = "28 Stellenänderungen warten auf Ihre Freigabe."
+    d.text((x, y0 + 16), msg, font=ui(19), fill=(40, 40, 40))
+    x += d.textlength(msg, font=ui(19)) + 26
+    label = "Alle genehmigen"
+    bw = d.textlength(label, font=ui(19, True)) + 40
+    hover = tuple(int(c * 0.82) for c in accent)
+    d.rounded_rectangle([x, y0 + 9, x + bw, y0 + 45], radius=4, fill=hover)
+    d.text((x + 20, y0 + 16), label, font=ui(19, True), fill=(255, 255, 255))
+    bx0, bx1 = x, x + bw
+    x += bw + 14
+    label2 = "Einzeln prüfen"
+    bw2 = d.textlength(label2, font=ui(19)) + 36
+    d.rounded_rectangle([x, y0 + 9, x + bw2, y0 + 45], radius=4, fill=(255, 255, 255), outline=(190, 190, 190))
+    d.text((x + 18, y0 + 16), label2, font=ui(19), fill=(60, 60, 60))
+    cursor(d, bx1 - 16, y0 + 25)
+    return h
+
+
+def spreadsheet(approve=False):
     import random as _r
     rnd = _r.Random(40)
     w, h = 1600, 960
@@ -101,16 +166,19 @@ def spreadsheet():
             gx += 36
         d.line([(gx + 4, 74), (gx + 4, 124)], fill=(215, 215, 215))
         gx += 22
+    off = 0
+    if approve:
+        off = approval_bar(d, w, 135, accent) + 2
     # Bearbeitungsleiste
-    d.rectangle([0, 138, w, 168], fill=(255, 255, 255))
-    d.rectangle([8, 141, 98, 165], outline=(200, 200, 200))
-    d.text((18, 144), "E14", font=ui(15), fill=(40, 40, 40))
-    d.text((116, 143), "fx", font=ui(16, True), fill=(110, 110, 110))
-    d.line([(108, 141), (108, 165)], fill=(210, 210, 210))
-    d.text((150, 144), "=D14/C14-1", font=ui(15), fill=(40, 40, 40))
-    d.line([(0, 170), (w, 170)], fill=(210, 210, 210))
+    d.rectangle([0, 138 + off, w, 168 + off], fill=(255, 255, 255))
+    d.rectangle([8, 141 + off, 98, 165 + off], outline=(200, 200, 200))
+    d.text((18, 144 + off), "E14", font=ui(15), fill=(40, 40, 40))
+    d.text((116, 143 + off), "fx", font=ui(16, True), fill=(110, 110, 110))
+    d.line([(108, 141 + off), (108, 165 + off)], fill=(210, 210, 210))
+    d.text((150, 144 + off), "=D14/C14-1", font=ui(15), fill=(40, 40, 40))
+    d.line([(0, 170 + off), (w, 170 + off)], fill=(210, 210, 210))
     # Raster
-    top, rh, rhw = 172, 25, 48
+    top, rh, rhw = 172 + off, 25, 48
     cols = [("Standort", 150), ("Abteilung", 175), ("Stellen 2030", 120), ("Stellen 2040", 120),
             ("Veränderung", 120), ("Status", 150)] + [("", 112)] * 8
     letters = "ABCDEFGHIJKLMNOP"
@@ -312,10 +380,11 @@ def server_wall(w=3900, h=1350, seed=7):
     return Image.fromarray(img)
 
 if __name__ == "__main__":
-    spreadsheet().save(os.path.join(OUT, "screen_left.png"))
+    spreadsheet(approve=True).save(os.path.join(OUT, "screen_left.png"))
     mail().save(os.path.join(OUT, "screen_right.png"))
     wall_sign("MENSCHLICHE MITARBEITER", "1").save(os.path.join(OUT, "sign_humans.png"))
     wall_sign("AUTOMATISIERUNGSGRAD", "99,98 %").save(os.path.join(OUT, "sign_auto.png"))
     exit_sign().save(os.path.join(OUT, "exit.png"))
+    eu_sign().save(os.path.join(OUT, "sign_eu.png"))
     server_wall().save(os.path.join(OUT, "server_wall.png"))
     print("textures ok")
