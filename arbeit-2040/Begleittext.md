@@ -20,8 +20,10 @@ dahinter steht eine Wand aus Servern, die die eigentliche Arbeit erledigen.
 Auf den ersten Blick macht er ganz normale Büroarbeit: links eine Tabelle, rechts sein E-Mail-Postfach.
 Erst beim genauen Hinsehen merkt man, worum es geht. In der Tabelle verwaltet er, wie an allen Standorten
 die Stellen wegfallen: „−100 %, automatisiert“. Darüber wartet ein Button: „Alle genehmigen“ – der Mauszeiger
-liegt schon darauf. Im Postfach steht, dass die Kantine schließt – adressiert
-an „alle Mitarbeitenden“, obwohl nur noch er da ist. An der Wand leuchtet: „Menschliche Mitarbeiter: 1“.
+liegt schon darauf. Im Postfach schreiben ihm nur noch Maschinen: ein Einkaufs-Agent, ein KI-Assistent,
+ein Planungssystem. In der geöffneten Mail heißt es, das System habe das Angebot „bereits angenommen“ –
+er solle nur noch „mit einem Klick bestätigen“. Darunter: „Eine Antwort ist nicht erforderlich.“
+An der Wand leuchtet: „Menschliche Mitarbeiter: 1“.
 
 Der Titel „Human in the Loop“ hat einen direkten Bezug zur EU. Die europäische KI-Verordnung (AI Act) von
 2024 stuft KI in der Arbeitswelt – zum Beispiel für Entscheidungen über Beförderungen und Kündigungen oder

@@ -1,6 +1,7 @@
 """
 Bringt eine bestehende Szene (.blend) auf den neuesten Stand, OHNE eigene Aenderungen zu ueberschreiben:
   - linker Monitor: Tabelle mit Hinweisleiste „Alle genehmigen“ + Mauszeiger
+  - rechter Monitor: Postfach mit drei neuen KI-Mails, die erste geoeffnet
   - EU-Anzeige („KI-Verordnung (EU) · Art. 14 – KONFORM“) mittig an der Serverwand
   - zusaetzliche Kamera „Kamera_Bildschirme“ fuer eine lesbare Nahaufnahme der Monitore
 
@@ -28,17 +29,22 @@ def load_packed(path, name):
     return img
 
 
-# 1) Bild des linken Monitors austauschen
-old = bpy.data.images.get("screen_left.png")
-new = load_packed(os.path.join(TEX, "screen_left.png"), "screen_left_v2.png")
-for m in bpy.data.materials:
-    if m.node_tree:
-        for n in m.node_tree.nodes:
-            if n.type == "TEX_IMAGE" and n.image == old:
-                n.image = new
-if old and old.users == 0:
-    bpy.data.images.remove(old)
-new.name = "screen_left.png"
+# 1) Bilder beider Monitore austauschen (linke Tabelle mit Button, rechtes Postfach mit KI-Mails)
+def replace_image(name):
+    old = bpy.data.images.get(name)
+    new = load_packed(os.path.join(TEX, name), name + "_neu")
+    for m in bpy.data.materials:
+        if m.node_tree:
+            for n in m.node_tree.nodes:
+                if n.type == "TEX_IMAGE" and n.image == old:
+                    n.image = new
+    if old and old.users == 0:
+        bpy.data.images.remove(old)
+    new.name = name
+
+
+replace_image("screen_left.png")
+replace_image("screen_right.png")
 
 # 2) EU-Anzeige: gleiches Material wie die vorhandenen Wandanzeigen, nur anderes Bild
 if "Anzeige_EU" not in bpy.data.objects:

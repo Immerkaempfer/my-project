@@ -308,15 +308,15 @@ def mail():
     d.text((lx0 + 120, 142), "Sonstige", font=ui(16), fill=(110, 110, 110))
     d.line([(lx0, 172), (lx1, 172)], fill=(225, 225, 225))
     msgs = [
-        ("Facility Management", "Kantine bleibt ab 01.12. geschlossen", "Liebe Mitarbeitende, aufgrund der stark gesunkenen …", "14:02", True),
-        ("Personalabteilung", "Standort Süd: Umstellung abgeschlossen", "Die Umstellung auf den automatisierten Betrieb …", "13:41", True),
-        ("Systembenachrichtigung", "Ihre Schicht wurde verlängert", "Ihre Arbeitszeit wurde automatisch bis 22:00 …", "12:15", True),
+        ("Einkaufs-Agent, Norda Logistik", "Angebot Lieferung Q2", "Bitte bis 17:00 bestätigen.", "14:06", True),
+        ("KI-Assistent, Velmar GmbH", "Vertragsverlängerung", "Automatisch vorbereitet.", "13:58", True),
+        ("Planungssystem, Kessler & Partner", "Terminbestätigung", "Keine Aktion nötig.", "13:41", True),
+        ("Facility Management", "Kantine bleibt ab 01.12. geschlossen", "Liebe Mitarbeitende, aufgrund der stark gesunkenen …", "11:20", False),
         ("IT-Service", "Zugänge deaktiviert (412 Konten)", "Folgende Benutzerkonten wurden heute deaktiviert …", "Gestern", False),
         ("Teamkalender", "Abgesagt: Weihnachtsfeier 2040", "Diese Veranstaltung wurde vom Organisator abgesagt.", "Gestern", False),
         ("Jana Weber", "Mein letzter Tag", "Hallo zusammen, heute ist mein letzter Tag hier …", "Do", False),
-        ("Personalabteilung", "Erinnerung: Leistungsbewertung", "Ihre Bewertung für November liegt jetzt vor …", "Mi", False),
-        ("Facility Management", "Abschaltung Etage 3 bis 7", "Ab Montag werden die Etagen 3 bis 7 …", "Di", False),
-        ("Thomas Krüger", "Abschied", "Liebe Kolleginnen und Kollegen, nach 23 Jahren …", "Mo", False),
+        ("Personalabteilung", "Standort Süd: Umstellung abgeschlossen", "Die Umstellung auf den automatisierten Betrieb …", "Mi", False),
+        ("Thomas Krüger", "Abschied", "Liebe Kolleginnen und Kollegen, nach 23 Jahren …", "Di", False),
     ]
     y = 173
     for i, (frm, subj, prev, t, unread) in enumerate(msgs):
@@ -333,28 +333,35 @@ def mail():
         d.line([(lx0 + 16, y + hgt), (lx1 - 16, y + hgt)], fill=(232, 232, 232))
         y += hgt
     d.line([(lx1, 85), (lx1, h)], fill=(220, 220, 220))
-    # Lesebereich
+    # Lesebereich: geoeffnete Mail (die erste)
     rx = lx1 + 40
-    d.text((rx, 108), "Kantine bleibt ab 01.12. geschlossen", font=ui(26, True), fill=(30, 30, 30))
-    d.ellipse([rx, 162, rx + 52, 214], fill=(96, 125, 139))
-    d.text((rx + 9, 175), "FM", font=ui(19, True), fill=(255, 255, 255))
-    d.text((rx + 68, 164), "Facility Management", font=ui(17, True), fill=(30, 30, 30))
-    d.text((rx + 68, 190), "An: Alle Mitarbeitenden", font=ui(15), fill=(110, 110, 110))
-    d.text((w - 210, 166), "Mo 30.11.2040 14:02", font=ui(14), fill=(110, 110, 110))
+    d.text((rx, 108), "Angebot Lieferung Q2", font=ui(26, True), fill=(30, 30, 30))
+    d.ellipse([rx, 162, rx + 52, 214], fill=(70, 108, 150))
+    d.text((rx + 10, 175), "NL", font=ui(19, True), fill=(255, 255, 255))
+    d.text((rx + 68, 164), "Einkaufs-Agent, Norda Logistik", font=ui(17, True), fill=(30, 30, 30))
+    d.text((rx + 68, 190), "An: Sie", font=ui(15), fill=(110, 110, 110))
+    d.text((w - 210, 166), "Mo 30.11.2040 14:06", font=ui(14), fill=(110, 110, 110))
     d.line([(rx, 236), (w - 40, 236)], fill=(225, 225, 225))
-    body = ["Liebe Mitarbeitende,", "",
-            "aufgrund der stark gesunkenen Auslastung bleibt die Kantine ab dem 01.12.2040 dauerhaft geschlossen. "
-            "Verpflegungsautomaten stehen Ihnen weiterhin im Erdgeschoss zur Verfügung.", "",
-            "Außerdem wird die Beleuchtung in den Etagen 2 bis 7 aus Effizienzgründen auf das Notlicht reduziert.", "",
-            "Vielen Dank für Ihr Verständnis.", "", "Mit freundlichen Grüßen", "Ihr Facility Management"]
-    y = 262
-    for para in body:
-        if not para:
-            y += 14
+    y = 266
+    for line in ("Sehr geehrter Herr Mitarbeiter,", "",
+                 "unser System hat Ihr Angebot geprüft und bereits angenommen.",
+                 "Bitte bestätigen Sie mit einem Klick."):
+        if not line:
+            y += 16
             continue
-        for line in wrap(d, para, ui(18), w - 40 - rx):
-            d.text((rx, y), line, font=ui(18), fill=(40, 40, 40))
-            y += 30
+        d.text((rx, y), line, font=ui(19), fill=(40, 40, 40))
+        y += 32
+    y += 22
+    label = "Bestätigen"
+    bw = d.textlength(label, font=ui(19, True)) + 56
+    d.rounded_rectangle([rx, y, rx + bw, y + 46], radius=4, fill=accent)
+    d.text((rx + 28, y + 12), label, font=ui(19, True), fill=(255, 255, 255))
+    y += 46 + 40
+    d.line([(rx, y), (rx + 520, y)], fill=(225, 225, 225))
+    y += 16
+    for line in ("Diese Nachricht wurde automatisch von einer KI erstellt.", "Eine Antwort ist nicht erforderlich."):
+        d.text((rx, y), line, font=ui(15), fill=(120, 120, 120))
+        y += 24
     return img
 
 

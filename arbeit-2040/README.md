@@ -16,10 +16,13 @@ normale Büroarbeit – doch was auf seinen Bildschirmen steht, erzählt die Ges
 
 - **Links eine Tabelle „Personalplanung_2040“:** Standort für Standort, Abteilung für Abteilung –
   Stellen 2030: 54, 259, 184 … Stellen 2040: 0, 1, 0 … Veränderung: −100 %. Status: *automatisiert*.
-- **Rechts sein E-Mail-Postfach:** „Kantine bleibt ab 01.12. geschlossen“ – adressiert an „Alle
-  Mitarbeitenden“, obwohl nur noch einer da ist. Darunter: „Standort Süd: Umstellung abgeschlossen“,
-  „Ihre Schicht wurde verlängert“, „Zugänge deaktiviert (412 Konten)“, „Abgesagt: Weihnachtsfeier 2040“
-  und die Abschiedsmail einer Kollegin: „Mein letzter Tag“.
+- **Rechts sein E-Mail-Postfach** mit drei neuen Mails – alle von Maschinen: „Angebot Lieferung Q2“
+  (Einkaufs-Agent, Norda Logistik), „Vertragsverlängerung – automatisch vorbereitet“ (KI-Assistent, Velmar
+  GmbH), „Terminbestätigung – keine Aktion nötig“ (Planungssystem, Kessler & Partner). Geöffnet: „Unser
+  System hat Ihr Angebot geprüft und bereits angenommen. Bitte bestätigen Sie mit einem Klick. [Bestätigen]
+  – Diese Nachricht wurde automatisch von einer KI erstellt. Eine Antwort ist nicht erforderlich.“
+  Weiter unten die älteren Mails: „Kantine bleibt ab 01.12. geschlossen“, „Zugänge deaktiviert (412 Konten)“,
+  „Mein letzter Tag“.
 
 Vor ihm schwebt die **KI** als leuchtender Ring mit glühendem Kern, dahinter eine Wand aus Servern mit
 tausenden Status-LEDs – dort wird die eigentliche Arbeit gemacht. Anzeigen an der Wand:
@@ -78,6 +81,8 @@ ohne Ring). Darauf wurde `update_blend.py` angewendet:
 
 - linker Monitor: Hinweisleiste „KI-Vorschläge: 28 Stellenänderungen warten auf Ihre Freigabe“ mit
   Button **„Alle genehmigen“** und Mauszeiger
+- rechter Monitor: Postfach mit drei neuen KI-Mails, die erste („Angebot Lieferung Q2“) geöffnet
+- Render-Einstellungen: GPU, 512 Samples, 4K; das Skript `gpu_aktivieren.py` ist in der .blend eingebettet
 - EU-Anzeige an der Serverwand: Europaflagge + „KI-Verordnung (EU) · Art. 14 – KONFORM“
 - neue Kamera `Kamera_Bildschirme`: Nahaufnahme über die linke Schulter, in der Tabelle und Postfach lesbar sind
 
