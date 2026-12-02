@@ -270,100 +270,153 @@ def wrap(d, text, font, width):
     return lines
 
 
-def mail():
-    w, h = 1600, 960
-    img = Image.new("RGB", (w, h), (255, 255, 255))
-    d = ImageDraw.Draw(img)
-    window_chrome(d, w, "Posteingang – Mail")
+class Zoomed:
+    """ImageDraw-Wrapper: zeichnet in virtuellen Koordinaten und skaliert alles um k
+    (wie die Anzeige-Skalierung 125 %/150 % in Windows)."""
+
+    def __init__(self, d, k):
+        self.d, self.k = d, k
+
+    def _s(self, v):
+        if isinstance(v, (int, float)):
+            return v * self.k
+        out = [self._s(x) for x in v]
+        return tuple(out) if isinstance(v, tuple) else out
+
+    def _w(self, kw):
+        if "width" in kw:
+            kw["width"] = max(1, round(kw["width"] * self.k))
+        return kw
+
+    def text(self, xy, s, font, fill):
+        self.d.text(self._s(xy), s, font=font, fill=fill)
+
+    def textlength(self, s, font):
+        return self.d.textlength(s, font=font) / self.k
+
+    def rectangle(self, box, **kw):
+        self.d.rectangle(self._s(box), **self._w(kw))
+
+    def rounded_rectangle(self, box, radius, **kw):
+        self.d.rounded_rectangle(self._s(box), radius=radius * self.k, **self._w(kw))
+
+    def ellipse(self, box, **kw):
+        self.d.ellipse(self._s(box), **self._w(kw))
+
+    def line(self, pts, fill, width=1):
+        self.d.line(self._s(pts), fill=fill, width=max(1, round(width * self.k)))
+
+
+def mail(K=1.3):
+    """E-Mail-Postfach, Anzeige auf 130 % vergroessert (lesbar in der Nahaufnahme)."""
+    W, H = 1600, 960
+    img = Image.new("RGB", (W, H), (255, 255, 255))
+    d = Zoomed(ImageDraw.Draw(img), K)
+    w, h = W / K, H / K
+
+    def f(size, bold=False):
+        return ui(round(size * K), bold)
+
     accent = (44, 104, 168)
+    # Titelleiste
+    d.rectangle([0, 0, w, 34], fill=(238, 238, 238))
+    title = "Posteingang \u2013 Mail"
+    d.text(((w - d.textlength(title, f(16))) / 2, 8), title, f(16), (70, 70, 70))
+    for i, g in enumerate(("\u2013", "\u25a1", "\u00d7")):
+        d.text((w - 110 + i * 36, 6), g, f(18), (80, 80, 80))
+    # Symbolleiste
     d.rectangle([0, 34, w, 84], fill=(246, 246, 246))
-    d.rounded_rectangle([14, 44, 160, 76], radius=4, fill=accent)
-    d.text((32, 51), "Neue E-Mail", font=ui(16, True), fill=(255, 255, 255))
-    x = 190
+    d.rounded_rectangle([14, 44, 150, 76], radius=4, fill=accent)
+    d.text((28, 51), "Neue E-Mail", f(16, True), (255, 255, 255))
+    x = 176
     for t in ("Antworten", "Allen antworten", "Weiterleiten", "Löschen", "Archivieren"):
-        d.text((x, 51), t, font=ui(16), fill=(50, 50, 50))
-        x += d.textlength(t, font=ui(16)) + 36
+        d.text((x, 51), t, f(16), (50, 50, 50))
+        x += d.textlength(t, f(16)) + 30
     d.line([(0, 84), (w, 84)], fill=(220, 220, 220))
     # Ordnerleiste
-    d.rectangle([0, 85, 230, h], fill=(244, 245, 247))
-    y = 104
-    d.text((20, y), "Favoriten", font=ui(15, True), fill=(90, 90, 90))
-    y += 38
+    fw = 214
+    d.rectangle([0, 85, fw, h], fill=(244, 245, 247))
+    y = 102
+    d.text((18, y), "Favoriten", f(15, True), (90, 90, 90))
+    y += 36
     for i, (t, n) in enumerate((("Posteingang", "3"), ("Gesendete Elemente", ""), ("Entwürfe", ""), ("Archiv", ""),
                                  ("Gelöschte Elemente", "412"), ("Junk-E-Mail", ""))):
         if i == 0:
-            d.rectangle([0, y - 8, 230, y + 26], fill=(222, 232, 245))
+            d.rectangle([0, y - 8, fw, y + 26], fill=(222, 232, 245))
             d.rectangle([0, y - 8, 4, y + 26], fill=accent)
-        d.text((24, y), t, font=ui(16, i == 0), fill=(30, 30, 30))
+        lab = t if not n or i == 0 else t.replace(" Elemente", "")
+        d.text((20, y), lab, f(16, i == 0), (30, 30, 30))
         if n:
-            d.text((200 - d.textlength(n, font=ui(15)), y + 1), n, font=ui(15, i == 0), fill=accent if i == 0 else (110, 110, 110))
-        y += 44
-    d.line([(230, 85), (230, h)], fill=(220, 220, 220))
+            d.text((fw - 14 - d.textlength(n, f(15)), y + 1), n, f(15, i == 0), accent if i == 0 else (110, 110, 110))
+        y += 42
+    d.line([(fw, 85), (fw, h)], fill=(220, 220, 220))
     # Nachrichtenliste
-    lx0, lx1 = 231, 780
-    d.rounded_rectangle([lx0 + 16, 98, lx1 - 16, 128], radius=4, outline=(200, 200, 200))
-    d.text((lx0 + 28, 104), "Suchen", font=ui(15), fill=(140, 140, 140))
-    d.text((lx0 + 18, 142), "Fokussiert", font=ui(16, True), fill=(30, 30, 30))
-    d.rectangle([lx0 + 18, 164, lx0 + 98, 166], fill=accent)
-    d.text((lx0 + 120, 142), "Sonstige", font=ui(16), fill=(110, 110, 110))
-    d.line([(lx0, 172), (lx1, 172)], fill=(225, 225, 225))
+    lx0, lx1 = fw + 1, 640
+    d.rounded_rectangle([lx0 + 14, 96, lx1 - 14, 126], radius=4, outline=(200, 200, 200))
+    d.text((lx0 + 26, 102), "Suchen", f(15), (140, 140, 140))
+    d.text((lx0 + 16, 138), "Fokussiert", f(16, True), (30, 30, 30))
+    d.rectangle([lx0 + 16, 160, lx0 + 96, 162], fill=accent)
+    d.text((lx0 + 116, 138), "Sonstige", f(16), (110, 110, 110))
+    d.line([(lx0, 168), (lx1, 168)], fill=(225, 225, 225))
     msgs = [
         ("Einkaufs-Agent, Norda Logistik", "Angebot Lieferung Q2", "Bitte bis 17:00 bestätigen.", "14:06", True),
         ("KI-Assistent, Velmar GmbH", "Vertragsverlängerung", "Automatisch vorbereitet.", "13:58", True),
         ("Planungssystem, Kessler & Partner", "Terminbestätigung", "Keine Aktion nötig.", "13:41", True),
-        ("Facility Management", "Kantine bleibt ab 01.12. geschlossen", "Liebe Mitarbeitende, aufgrund der stark gesunkenen …", "11:20", False),
-        ("IT-Service", "Zugänge deaktiviert (412 Konten)", "Folgende Benutzerkonten wurden heute deaktiviert …", "Gestern", False),
-        ("Teamkalender", "Abgesagt: Weihnachtsfeier 2040", "Diese Veranstaltung wurde vom Organisator abgesagt.", "Gestern", False),
-        ("Jana Weber", "Mein letzter Tag", "Hallo zusammen, heute ist mein letzter Tag hier …", "Do", False),
-        ("Personalabteilung", "Standort Süd: Umstellung abgeschlossen", "Die Umstellung auf den automatisierten Betrieb …", "Mi", False),
-        ("Thomas Krüger", "Abschied", "Liebe Kolleginnen und Kollegen, nach 23 Jahren …", "Di", False),
+        ("Facility Management", "Kantine bleibt ab 01.12. geschlossen", "Liebe Mitarbeitende, aufgrund der …", "11:20", False),
+        ("IT-Service", "Zugänge deaktiviert (412 Konten)", "Folgende Benutzerkonten wurden …", "Gestern", False),
+        ("Jana Weber", "Mein letzter Tag", "Hallo zusammen, heute ist mein letzter …", "Do", False),
     ]
-    y = 173
+    y = 169
     for i, (frm, subj, prev, t, unread) in enumerate(msgs):
-        hgt = 84
+        hgt = 94
+        if y + hgt > h:
+            break
         if i == 0:
             d.rectangle([lx0, y, lx1, y + hgt], fill=(222, 232, 245))
         if unread:
             d.rectangle([lx0, y, lx0 + 4, y + hgt], fill=accent)
-        d.text((lx0 + 22, y + 10), frm, font=ui(17, unread), fill=(30, 30, 30))
-        tw = d.textlength(t, font=ui(14))
-        d.text((lx1 - 18 - tw, y + 12), t, font=ui(14), fill=accent if unread else (110, 110, 110))
-        d.text((lx0 + 22, y + 34), subj, font=ui(16, unread), fill=accent if unread else (40, 40, 40))
-        d.text((lx0 + 22, y + 57), prev, font=ui(14), fill=(120, 120, 120))
-        d.line([(lx0 + 16, y + hgt), (lx1 - 16, y + hgt)], fill=(232, 232, 232))
+        d.text((lx0 + 20, y + 10), frm, f(17, unread), (30, 30, 30))
+        tw = d.textlength(t, f(15))
+        d.text((lx1 - 16 - tw, y + 12), t, f(15), accent if unread else (110, 110, 110))
+        d.text((lx0 + 20, y + 36), subj, f(17, unread), accent if unread else (40, 40, 40))
+        d.text((lx0 + 20, y + 62), prev, f(15), (100, 100, 100))
+        d.line([(lx0 + 14, y + hgt), (lx1 - 14, y + hgt)], fill=(232, 232, 232))
         y += hgt
     d.line([(lx1, 85), (lx1, h)], fill=(220, 220, 220))
     # Lesebereich: geoeffnete Mail (die erste)
-    rx = lx1 + 40
-    d.text((rx, 108), "Angebot Lieferung Q2", font=ui(26, True), fill=(30, 30, 30))
-    d.ellipse([rx, 162, rx + 52, 214], fill=(70, 108, 150))
-    d.text((rx + 10, 175), "NL", font=ui(19, True), fill=(255, 255, 255))
-    d.text((rx + 68, 164), "Einkaufs-Agent, Norda Logistik", font=ui(17, True), fill=(30, 30, 30))
-    d.text((rx + 68, 190), "An: Sie", font=ui(15), fill=(110, 110, 110))
-    d.text((w - 210, 166), "Mo 30.11.2040 14:06", font=ui(14), fill=(110, 110, 110))
-    d.line([(rx, 236), (w - 40, 236)], fill=(225, 225, 225))
-    y = 266
-    for line in ("Sehr geehrter Herr Mitarbeiter,", "",
-                 "unser System hat Ihr Angebot geprüft und bereits angenommen.",
-                 "Bitte bestätigen Sie mit einem Klick."):
-        if not line:
-            y += 16
+    rx, rr = lx1 + 30, w - 26
+    d.text((rx, 104), "Angebot Lieferung Q2", f(26, True), (30, 30, 30))
+    d.ellipse([rx, 154, rx + 50, 204], fill=(70, 108, 150))
+    d.text((rx + 9, 166), "NL", f(19, True), (255, 255, 255))
+    d.text((rx + 64, 156), "Einkaufs-Agent, Norda Logistik", f(17, True), (30, 30, 30))
+    d.text((rx + 64, 181), "An: Sie", f(15), (110, 110, 110))
+    dt = "Heute 14:06"
+    d.text((rr - d.textlength(dt, f(15)), 157), dt, f(15), (110, 110, 110))
+    d.line([(rx, 222), (rr, 222)], fill=(225, 225, 225))
+    y = 246
+    body = ["Sehr geehrter Herr Mitarbeiter,", "",
+            "unser System hat Ihr Angebot geprüft und bereits angenommen.",
+            "Bitte bestätigen Sie mit einem Klick."]
+    for para in body:
+        if not para:
+            y += 14
             continue
-        d.text((rx, y), line, font=ui(19), fill=(40, 40, 40))
-        y += 32
-    y += 22
+        for line in wrap(d, para, f(19), rr - rx):
+            d.text((rx, y), line, f(19), (35, 35, 35))
+            y += 30
+    y += 20
     label = "Bestätigen"
-    bw = d.textlength(label, font=ui(19, True)) + 56
+    bw = d.textlength(label, f(19, True)) + 56
     d.rounded_rectangle([rx, y, rx + bw, y + 46], radius=4, fill=accent)
-    d.text((rx + 28, y + 12), label, font=ui(19, True), fill=(255, 255, 255))
-    y += 46 + 40
-    d.line([(rx, y), (rx + 520, y)], fill=(225, 225, 225))
-    y += 16
-    for line in ("Diese Nachricht wurde automatisch von einer KI erstellt.", "Eine Antwort ist nicht erforderlich."):
-        d.text((rx, y), line, font=ui(15), fill=(120, 120, 120))
-        y += 24
+    d.text((rx + 28, y + 12), label, f(19, True), (255, 255, 255))
+    y += 46 + 34
+    d.line([(rx, y), (rr, y)], fill=(225, 225, 225))
+    y += 14
+    for para in ("Diese Nachricht wurde automatisch von einer KI erstellt.", "Eine Antwort ist nicht erforderlich."):
+        for line in wrap(d, para, f(16), rr - rx):
+            d.text((rx, y), line, f(16), (105, 105, 105))
+            y += 25
     return img
-
 
 def server_wall(w=3900, h=1350, seed=7):
     """Emissionskarte der Serverwand: Racks in Etagen mit vielen kleinen Status-LEDs."""

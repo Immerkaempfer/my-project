@@ -68,22 +68,25 @@ if "Anzeige_EU" not in bpy.data.objects:
     for c in ref.users_collection:
         c.objects.link(ob)
 
-# 3) Nahaufnahme der Bildschirme (ueber den Kopf hinweg)
-if "Kamera_Bildschirme" not in bpy.data.objects:
-    from mathutils import Vector
+# 3) Nahaufnahme der Bildschirme: von links, so weit aussen, dass die Sichtlinien zu beiden
+#    Monitoren komplett am Kopf vorbeigehen (nachgerechnet: ab ca. 0,9 m links der Mitte)
+from mathutils import Vector
+
+cam = bpy.data.objects.get("Kamera_Bildschirme")
+if cam is None:
     cd = bpy.data.cameras.new("Kamera_Bildschirme")
-    cd.lens = 35
-    cd.sensor_width = 36
-    cd.dof.use_dof = True
-    cd.dof.aperture_fstop = 2.8
     cam = bpy.data.objects.new("Kamera_Bildschirme", cd)
-    # ueber die linke Schulter: Tabelle mit „Alle genehmigen“ und Postfach lesbar, Kopf am Bildrand
-    loc = Vector((-0.62, 3.05, 1.5))
-    target = Vector((-0.22, 4.15, 1.17))
-    cam.location = loc
-    cam.rotation_euler = (target - loc).to_track_quat("-Z", "Y").to_euler()
-    cd.dof.focus_distance = (Vector((-0.355, 4.12, 1.07)) - loc).length
     bpy.context.scene.collection.objects.link(cam)
+cd = cam.data
+cd.lens = 40
+cd.sensor_width = 36
+cd.dof.use_dof = True
+cd.dof.aperture_fstop = 8.0
+loc = Vector((-0.9, 3.05, 1.5))
+target = Vector((-0.149, 4.172, 1.188))
+cam.location = loc
+cam.rotation_euler = (target - loc).to_track_quat("-Z", "Y").to_euler()
+cd.dof.focus_distance = (Vector((0.0, 4.12, 1.07)) - loc).length
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(dst), compress=True)
 print("gespeichert:", dst)

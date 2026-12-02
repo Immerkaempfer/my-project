@@ -30,11 +30,11 @@ sc.camera = bpy.data.objects["Kamera_Haupt"]
 # --- Schaerfe ---------------------------------------------------------------
 cy.filter_width = 1.0  # Pixelfilter etwas knackiger (Standard 1.5)
 
-# Nahaufnahme: Blende f/5.6 und Fokus zwischen beide Monitore -> beide scharf
+# Nahaufnahme: Blende f/8 und Fokus zwischen beide Monitore -> beide scharf
 cam = bpy.data.objects.get("Kamera_Bildschirme")
 if cam:
     from mathutils import Vector
-    cam.data.dof.aperture_fstop = 5.6
+    cam.data.dof.aperture_fstop = 8.0
     mid = Vector((0.0, 4.12, 1.07))
     cam.data.dof.focus_distance = (mid - cam.location).length
 
